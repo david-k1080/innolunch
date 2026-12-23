@@ -1,10 +1,8 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
 <title>이노런치 오늘의 메뉴</title>
 <style>
   :root {
@@ -13,10 +11,14 @@
     --fill: #F3F4F6;
     --text: #111214;
     --quiet: #6B7078;
+    --faint: #9AA0A8;
     --key: #111214;
     --on-key: #FFFFFF;
-    --green: #16A34A;
-    --red: #DC2626;
+    --accent-green: #16A34A;
+    --accent-red: #DC2626;
+    --accent-amber: #D97706;
+    --radius-card: 20px;
+    --radius-part: 12px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -25,10 +27,12 @@
       --fill: rgb(255 255 255 / .07);
       --text: #F4F5F7;
       --quiet: #B6BAC4;
+      --faint: #7E8490;
       --key: #F4F5F7;
       --on-key: #111214;
-      --green: #4ADE80;
-      --red: #F87171;
+      --accent-green: #4ADE80;
+      --accent-red: #F87171;
+      --accent-amber: #FBBF24;
     }
   }
   * { box-sizing: border-box; }
@@ -36,32 +40,86 @@
     margin: 0;
     background: var(--ground);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
     word-break: keep-all;
+    overflow-wrap: break-word;
     -webkit-tap-highlight-color: transparent;
   }
   .wrap {
-    max-width: 520px;
+    max-width: 560px;
     margin: 0 auto;
-    padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
+    padding: 20px 16px calc(36px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 16px;
   }
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 2px 4px;
+  }
+  .brand {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .week-label {
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .day-btn {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    border-radius: var(--radius-part);
+    min-height: 54px;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    font: inherit;
+    transition: transform 120ms ease-out, background 150ms ease-out, color 150ms ease-out;
+  }
+  .day-btn:active { transform: scale(.96); }
+  .day-btn .dow { font-size: 13px; font-weight: 600; }
+  .day-btn .date { font-size: 12px; color: var(--quiet); }
+  .day-btn.holiday .dow, .day-btn.holiday .date { color: var(--accent-red); }
+  .day-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .day-btn.active .date { color: var(--on-key); opacity: .78; }
+  .day-btn.active.holiday .dow, .day-btn.active.holiday .date { color: var(--on-key); }
+  .day-btn.is-today:not(.active) {
+    box-shadow: inset 0 0 0 1.5px var(--text);
+  }
+
   .card {
     background: var(--card);
-    border-radius: 20px;
-    padding: 18px 18px;
+    border-radius: var(--radius-card);
+    padding: 22px 20px;
   }
   .hero-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
-  .meta {
+  .hero-date {
     font-size: 13px;
     color: var(--quiet);
     font-weight: 500;
@@ -72,83 +130,166 @@
     gap: 5px;
     font-size: 12px;
     font-weight: 600;
-    color: var(--green);
+    color: var(--accent-green);
   }
-  .badge.off { color: var(--red); }
-  .dot {
+  .badge-dot {
     width: 6px;
     height: 6px;
     border-radius: 999px;
     background: currentColor;
   }
-  .main {
-    font-size: 26px;
+  .badge.off { color: var(--accent-red); }
+
+  .main-dish {
+    font-size: 28px;
     font-weight: 700;
-    line-height: 1.24;
+    line-height: 1.22;
     letter-spacing: -0.025em;
-    margin: 0 0 12px;
+    margin: 0 0 6px;
+    text-wrap: balance;
   }
-  .items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+  .sub-dish {
+    font-size: 15px;
+    color: var(--quiet);
+    margin: 0 0 18px;
+  }
+  .menu-list {
+    list-style: none;
     margin: 0;
     padding: 0;
-    list-style: none;
-  }
-  .items li {
-    background: var(--fill);
-    border-radius: 10px;
-    padding: 7px 11px;
-    font-size: 14px;
-    font-weight: 500;
-  }
-  .items li.primary {
-    font-weight: 700;
-  }
-  .days {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .day-btn {
-    appearance: none;
-    border: 0;
-    background: var(--card);
-    color: var(--text);
-    border-radius: 12px;
-    min-height: 48px;
-    padding: 6px 4px;
     display: flex;
     flex-direction: column;
+    gap: 2px;
+  }
+  .menu-row {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 1px;
-    font: inherit;
-    cursor: pointer;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--fill);
+    font-size: 15px;
+    font-weight: 500;
   }
-  .day-btn .dow { font-size: 13px; font-weight: 600; }
-  .day-btn .date { font-size: 11px; color: var(--quiet); }
-  .day-btn.holiday .dow, .day-btn.holiday .date { color: var(--red); }
-  .day-btn.active { background: var(--key); color: var(--on-key); }
-  .day-btn.active .date, .day-btn.active.holiday .dow, .day-btn.active.holiday .date {
-    color: var(--on-key);
-    opacity: .85;
+  .menu-row.primary {
+    font-weight: 700;
   }
-  .note {
-    text-align: center;
+  .menu-row .role {
     font-size: 12px;
     color: var(--quiet);
-    margin: 0;
+    font-weight: 400;
+  }
+
+  .week-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin: 0 0 10px;
+  }
+  .week-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .week-row {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 10px;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 8px;
+    border-radius: var(--radius-part);
+    cursor: pointer;
+    transition: background 120ms ease-out, transform 120ms ease-out;
+  }
+  .week-row:active { transform: scale(.985); }
+  .week-row.selected { background: var(--fill); }
+  .week-row .w-day {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .week-row.selected .w-day { color: var(--text); }
+  .week-row.holiday .w-day { color: var(--accent-red); }
+  .week-row .w-menu {
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--quiet);
+  }
+  .week-row.selected .w-menu { color: var(--text); font-weight: 600; }
+
+  details.origin {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 4px 20px;
+  }
+  details.origin summary {
+    list-style: none;
+    cursor: pointer;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  details.origin summary::-webkit-details-marker { display: none; }
+  details.origin[open] summary { color: var(--text); }
+  .origin-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+    padding: 0 0 18px;
+    font-size: 13px;
+  }
+  .origin-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .origin-item .k { color: var(--quiet); }
+  .origin-item .v { font-weight: 600; text-align: right; }
+
+  .note {
+    font-size: 12px;
+    color: var(--quiet);
+    text-align: center;
+    line-height: 1.5;
+    padding: 0 8px;
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <!-- Glims 위젯 캡처용: 맨 위 카드만 선택하세요 -->
-  <section class="card" id="heroCard" aria-live="polite"></section>
+  <header>
+    <h1 class="brand">이노런치</h1>
+    <span class="week-label" id="weekLabel">12/21 - 12/24</span>
+  </header>
+
   <nav class="days" id="dayTabs" aria-label="요일 선택"></nav>
-  <p class="note" id="noteText"></p>
+
+  <section class="card" id="heroCard" aria-live="polite"></section>
+
+  <section class="card">
+    <h2 class="week-title">이번 주 한눈에 보기</h2>
+    <div class="week-rows" id="weekRows"></div>
+  </section>
+
+  <details class="origin">
+    <summary>식재료 원산지 표시 <span id="originChevron">▾</span></summary>
+    <div class="origin-grid" id="originGrid"></div>
+  </details>
+
+  <p class="note" id="sourceNote">한국홈푸드 주간 식단표 · 시장물가 및 수급 상황에 따라 변경될 수 있습니다.</p>
 </div>
 
 <script>
@@ -157,117 +298,207 @@ const DEFAULT_WEEK = {
   source: "한국홈푸드 주간 식단표",
   days: [
     {
-      date: "2026-12-21", shortDate: "12/21", dow: "월", holiday: false,
+      date: "2026-12-21",
+      shortDate: "12/21",
+      dow: "월",
+      holiday: false,
       main: "목살간장떡찜",
+      soup: "황태무국",
       items: [
-        { name: "목살간장떡찜", primary: true },
-        { name: "황태무국" },
-        { name: "소세지야채볶음" },
-        { name: "톳두부무침" },
-        { name: "그린샐러드" },
-        { name: "백미밥" },
-        { name: "배추김치" }
+        { name: "목살간장떡찜", role: "메인", primary: true },
+        { name: "황태무국", role: "국" },
+        { name: "소세지야채볶음", role: "반찬" },
+        { name: "톳두부무침", role: "나물" },
+        { name: "그린샐러드", role: "샐러드" },
+        { name: "백미밥", role: "밥" },
+        { name: "배추김치", role: "김치" }
       ]
     },
     {
-      date: "2026-12-22", shortDate: "12/22", dow: "화", holiday: false,
+      date: "2026-12-22",
+      shortDate: "12/22",
+      dow: "화",
+      holiday: false,
       main: "김치제육볶음",
+      soup: "계란파국",
       items: [
-        { name: "김치제육볶음", primary: true },
-        { name: "계란파국" },
-        { name: "맛감자튀김&케찹" },
-        { name: "도라지무침" },
-        { name: "햄샐러드" },
-        { name: "백미밥" },
-        { name: "배추김치" }
+        { name: "김치제육볶음", role: "메인", primary: true },
+        { name: "계란파국", role: "국" },
+        { name: "맛감자튀김&케찹", role: "반찬" },
+        { name: "도라지무침", role: "나물" },
+        { name: "햄샐러드", role: "샐러드" },
+        { name: "백미밥", role: "밥" },
+        { name: "배추김치", role: "김치" }
       ]
     },
     {
-      date: "2026-12-23", shortDate: "12/23", dow: "수", holiday: false,
+      date: "2026-12-23",
+      shortDate: "12/23",
+      dow: "수",
+      holiday: false,
       main: "닭곰탕 · 떡갈비야채볶음",
+      soup: "닭곰탕",
       items: [
-        { name: "닭곰탕", primary: true },
-        { name: "떡갈비야채볶음", primary: true },
-        { name: "민찌두부조림" },
-        { name: "물파래무침" },
-        { name: "흑미밥" },
-        { name: "바나나" },
-        { name: "배추김치" }
+        { name: "닭곰탕", role: "국 · 메인", primary: true },
+        { name: "떡갈비야채볶음", role: "메인", primary: true },
+        { name: "민찌두부조림", role: "반찬" },
+        { name: "물파래무침", role: "나물" },
+        { name: "흑미밥", role: "밥" },
+        { name: "바나나", role: "후식" },
+        { name: "배추김치", role: "김치" }
       ]
     },
     {
-      date: "2026-12-24", shortDate: "12/24", dow: "목", holiday: false,
+      date: "2026-12-24",
+      shortDate: "12/24",
+      dow: "목",
+      holiday: false,
       main: "비빔밥*약고추장",
+      soup: "보리새우시금치된장국",
       items: [
-        { name: "비빔밥*약고추장", primary: true },
-        { name: "보리새우시금치된장국" },
-        { name: "교자만두" },
-        { name: "비빔나물" },
-        { name: "계란 1개" },
-        { name: "배추김치" }
+        { name: "비빔밥*약고추장", role: "메인", primary: true },
+        { name: "보리새우시금치된장국", role: "국" },
+        { name: "교자만두", role: "반찬" },
+        { name: "비빔나물", role: "나물" },
+        { name: "계란 1개", role: "곁들임" },
+        { name: "배추김치", role: "김치" }
       ]
     },
     {
-      date: "2026-12-25", shortDate: "12/25", dow: "금", holiday: true, holidayName: "성탄절",
+      date: "2026-12-25",
+      shortDate: "12/25",
+      dow: "금",
+      holiday: true,
+      holidayName: "성탄절",
       main: "운영 없음",
+      soup: "",
       items: []
     }
+  ],
+  origins: [
+    ["쌀", "국내산"],
+    ["잡곡류", "국내산"],
+    ["김치(배추·고춧가루)", "국내산 / 중국산"],
+    ["쇠고기·가공품", "호주산"],
+    ["돼지고기·가공품", "국내산"],
+    ["닭고기·가공품", "국내산"],
+    ["오리고기·가공품", "국내산"],
+    ["낙지", "수입산"],
+    ["명태(동태·코다리)", "러시아산"],
+    ["고등어", "국내산"],
+    ["갈치", "수입산"],
+    ["오징어", "페루산"],
+    ["조기", "중국산"]
   ]
 };
+
+function loadWeek() {
+  try {
+    const raw = localStorage.getItem("innolunch_week");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.days) && parsed.days.length) return parsed;
+    }
+  } catch (e) {}
+  return DEFAULT_WEEK;
+}
 
 function getTodayKST() {
   const now = new Date();
   const kst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
-  return `${kst.getFullYear()}-${String(kst.getMonth() + 1).padStart(2, "0")}-${String(kst.getDate()).padStart(2, "0")}`;
+  const y = kst.getFullYear();
+  const m = String(kst.getMonth() + 1).padStart(2, "0");
+  const d = String(kst.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-let week = DEFAULT_WEEK;
+let week = loadWeek();
 const todayStr = getTodayKST();
-let selectedIdx = 0;
 
-function pickInitialIdx() {
-  const exact = week.days.findIndex(d => d.date === todayStr);
-  if (exact !== -1) return exact;
-  const next = week.days.findIndex(d => d.date >= todayStr && !d.holiday);
-  return next !== -1 ? next : 0;
+function pickSelectedIdx() {
+  const exactIdx = week.days.findIndex(d => d.date === todayStr);
+  if (exactIdx !== -1) return exactIdx;
+  const nextIdx = week.days.findIndex(d => d.date >= todayStr && !d.holiday);
+  return nextIdx !== -1 ? nextIdx : 0;
+}
+
+let selectedIdx = pickSelectedIdx();
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
 }
 
 function render() {
+  document.getElementById("weekLabel").textContent = week.label;
+  document.getElementById("sourceNote").textContent =
+    `${week.source} · 시장물가 및 수급 상황에 따라 변경될 수 있습니다.`;
+
+  const tabsEl = document.getElementById("dayTabs");
+  tabsEl.innerHTML = week.days.map((d, i) => {
+    const cls = ["day-btn"];
+    if (i === selectedIdx) cls.push("active");
+    if (d.holiday) cls.push("holiday");
+    if (d.date === todayStr) cls.push("is-today");
+    return `<button type="button" class="${cls.join(" ")}" data-idx="${i}">
+      <span class="dow">${escapeHtml(d.dow)}</span>
+      <span class="date">${escapeHtml(d.shortDate)}</span>
+    </button>`;
+  }).join("");
+
   const cur = week.days[selectedIdx];
   const isToday = cur.date === todayStr;
-  const hero = document.getElementById("heroCard");
+  const heroEl = document.getElementById("heroCard");
   if (cur.holiday) {
-    hero.innerHTML = `
+    heroEl.innerHTML = `
       <div class="hero-top">
-        <span class="meta">이노런치 · ${esc(cur.shortDate)} (${esc(cur.dow)})</span>
-        <span class="badge off"><span class="dot"></span>${esc(cur.holidayName || "휴무")}</span>
+        <span class="hero-date">${escapeHtml(cur.shortDate)} (${escapeHtml(cur.dow)})</span>
+        <span class="badge off"><span class="badge-dot"></span>${escapeHtml(cur.holidayName || "휴무")}</span>
       </div>
-      <h1 class="main">${esc(cur.holidayName || "휴무")} · 운영 없음</h1>
-      <p class="meta" style="margin:0">다음 주 식단표가 올라오면 갱신됩니다.</p>
+      <h2 class="main-dish">${escapeHtml(cur.holidayName || "휴무")} · 운영 없음</h2>
+      <p class="sub-dish">다음 주 월요일에 식단표 사진을 보내 주시면 바로 갱신됩니다.</p>
     `;
   } else {
-    hero.innerHTML = `
+    heroEl.innerHTML = `
       <div class="hero-top">
-        <span class="meta">이노런치 · ${esc(cur.shortDate)} (${esc(cur.dow)}) 중식</span>
-        ${isToday ? `<span class="badge"><span class="dot"></span>오늘</span>` : ""}
+        <span class="hero-date">${escapeHtml(cur.shortDate)} (${escapeHtml(cur.dow)}) 중식</span>
+        ${isToday ? `<span class="badge"><span class="badge-dot"></span>오늘 메뉴</span>` : ""}
       </div>
-      <h1 class="main">${esc(cur.main)}</h1>
-      <ul class="items">${cur.items.map(it => `<li class="${it.primary ? "primary" : ""}">${esc(it.name)}</li>`).join("")}</ul>
+      <h2 class="main-dish">${escapeHtml(cur.main)}</h2>
+      <p class="sub-dish">${cur.soup && !cur.main.includes(cur.soup) ? escapeHtml(cur.soup) + " 포함 · " : ""}총 ${cur.items.length}가지</p>
+      <ul class="menu-list">
+        ${cur.items.map(it => `
+          <li class="menu-row${it.primary ? " primary" : ""}">
+            <span>${escapeHtml(it.name)}</span>
+            <span class="role">${escapeHtml(it.role || "")}</span>
+          </li>
+        `).join("")}
+      </ul>
     `;
   }
 
-  document.getElementById("dayTabs").innerHTML = week.days.map((d, i) => `
-    <button type="button" class="day-btn${i === selectedIdx ? " active" : ""}${d.holiday ? " holiday" : ""}" data-idx="${i}">
-      <span class="dow">${esc(d.dow)}</span>
-      <span class="date">${esc(d.shortDate)}</span>
-    </button>
-  `).join("");
+  const weekRowsEl = document.getElementById("weekRows");
+  weekRowsEl.innerHTML = week.days.map((d, i) => {
+    const cls = ["week-row"];
+    if (i === selectedIdx) cls.push("selected");
+    if (d.holiday) cls.push("holiday");
+    const summary = d.holiday
+      ? `${d.holidayName || "휴무"} · 운영 없음`
+      : d.items.filter(it => it.role !== "김치" && it.role !== "밥").slice(0, 3).map(it => it.name).join(" · ");
+    return `<button type="button" class="${cls.join(" ")}" data-idx="${i}">
+      <span class="w-day">${escapeHtml(d.dow)} ${escapeHtml(d.shortDate.slice(3))}일</span>
+      <span class="w-menu">${escapeHtml(summary)}</span>
+    </button>`;
+  }).join("");
 
-  document.getElementById("noteText").textContent = `${week.source} (${week.label})`;
+  const originGrid = document.getElementById("originGrid");
+  originGrid.innerHTML = (week.origins || []).map(([k, v]) => `
+    <div class="origin-item">
+      <span class="k">${escapeHtml(k)}</span>
+      <span class="v">${escapeHtml(v)}</span>
+    </div>
+  `).join("");
 
   document.querySelectorAll("[data-idx]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -277,16 +508,19 @@ function render() {
   });
 }
 
-selectedIdx = pickInitialIdx();
+document.querySelector("details.origin").addEventListener("toggle", e => {
+  document.getElementById("originChevron").textContent = e.target.open ? "▴" : "▾";
+});
+
 render();
 
-// 같은 폴더에 menu.json이 있으면 자동 반영 (없어도 정상 동작)
+// 같은 폴더의 menu.json을 읽어 최신 식단으로 갱신 (실패 시 DEFAULT_WEEK 유지)
 fetch("menu.json", { cache: "no-store" })
   .then(r => r.ok ? r.json() : null)
   .then(data => {
     if (data && Array.isArray(data.days) && data.days.length) {
       week = data;
-      selectedIdx = pickInitialIdx();
+      selectedIdx = pickSelectedIdx();
       render();
     }
   })
