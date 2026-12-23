@@ -26,10 +26,13 @@
   }
   .card {
     width: 100%;
-    min-height: 100vh;
-    min-height: 100dvh;
+    max-width: 560px;
+    margin: 0 auto;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
     background: var(--bg);
-    padding: 14px 18px calc(10px + env(safe-area-inset-bottom));
+    padding: clamp(8px, 2.4vh, 16px) clamp(12px, 4.5vw, 18px) calc(clamp(6px, 1.8vh, 12px) + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
   }
@@ -38,15 +41,15 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
-    padding-bottom: 9px;
+    padding-bottom: clamp(4px, 1.5vh, 10px);
   }
   .brand {
-    font-size: 15px;
+    font-size: clamp(11px, 3.2vh, 15px);
     font-weight: 700;
     letter-spacing: -0.01em;
   }
   .date {
-    font-size: 13px;
+    font-size: clamp(10px, 2.8vh, 13px);
     font-weight: 500;
     color: var(--muted);
   }
@@ -57,38 +60,42 @@
   }
   .rows {
     flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
   }
   .row {
-    flex: 1 1 auto;
+    flex: 1 1 0;
+    min-height: 0;
     display: flex;
     align-items: center;
-    gap: 9px;
-    min-height: 36px;
-    padding: 4px 2px;
-    font-size: 15px;
+    gap: clamp(5px, 1.5vh, 9px);
+    padding: 0 2px;
+    font-size: clamp(11px, 4vh, 15px);
     font-weight: 500;
-    line-height: 1.3;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     border-bottom: 1px solid var(--line);
   }
   .row:last-child { border-bottom: 0; }
   .row.main {
-    font-size: 20px;
+    font-size: clamp(13px, 5.5vh, 20px);
     font-weight: 700;
     letter-spacing: -0.02em;
   }
   .row.main::before {
     content: "";
     flex: none;
-    width: 6px;
-    height: 6px;
+    width: clamp(4px, 1.5vh, 6px);
+    height: clamp(4px, 1.5vh, 6px);
     border-radius: 50%;
     background: var(--green);
   }
   .row.holiday {
     justify-content: center;
-    font-size: 18px;
+    font-size: clamp(14px, 5vh, 18px);
     font-weight: 600;
     color: var(--muted);
     border-bottom: 0;
