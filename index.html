@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<title>이노런치 오늘의 메뉴</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #16A34A;
+    --red: #DC2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --red: #F87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 18px 18px;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .meta {
+    font-size: 13px;
+    color: var(--quiet);
+    font-weight: 500;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--green);
+  }
+  .badge.off { color: var(--red); }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+  .main {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.24;
+    letter-spacing: -0.025em;
+    margin: 0 0 12px;
+  }
+  .items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .items li {
+    background: var(--fill);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .items li.primary {
+    font-weight: 700;
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .day-btn {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    border-radius: 12px;
+    min-height: 48px;
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font: inherit;
+    cursor: pointer;
+  }
+  .day-btn .dow { font-size: 13px; font-weight: 600; }
+  .day-btn .date { font-size: 11px; color: var(--quiet); }
+  .day-btn.holiday .dow, .day-btn.holiday .date { color: var(--red); }
+  .day-btn.active { background: var(--key); color: var(--on-key); }
+  .day-btn.active .date, .day-btn.active.holiday .dow, .day-btn.active.holiday .date {
+    color: var(--on-key);
+    opacity: .85;
+  }
+  .note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--quiet);
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Glims 위젯 캡처용: 맨 위 카드만 선택하세요 -->
+  <section class="card" id="heroCard" aria-live="polite"></section>
+  <nav class="days" id="dayTabs" aria-label="요일 선택"></nav>
+  <p class="note" id="noteText"></p>
+</div>
+
+<script>
+const DEFAULT_WEEK = {
+  label: "12/21 - 12/24",
+  source: "한국홈푸드 주간 식단표",
+  days: [
+    {
+      date: "2026-12-21", shortDate: "12/21", dow: "월", holiday: false,
+      main: "목살간장떡찜",
+      items: [
+        { name: "목살간장떡찜", primary: true },
+        { name: "황태무국" },
+        { name: "소세지야채볶음" },
+        { name: "톳두부무침" },
+        { name: "그린샐러드" },
+        { name: "백미밥" },
+        { name: "배추김치" }
+      ]
+    },
+    {
+      date: "2026-12-22", shortDate: "12/22", dow: "화", holiday: false,
+      main: "김치제육볶음",
+      items: [
+        { name: "김치제육볶음", primary: true },
+        { name: "계란파국" },
+        { name: "맛감자튀김&케찹" },
+        { name: "도라지무침" },
+        { name: "햄샐러드" },
+        { name: "백미밥" },
+        { name: "배추김치" }
+      ]
+    },
+    {
+      date: "2026-12-23", shortDate: "12/23", dow: "수", holiday: false,
+      main: "닭곰탕 · 떡갈비야채볶음",
+      items: [
+        { name: "닭곰탕", primary: true },
+        { name: "떡갈비야채볶음", primary: true },
+        { name: "민찌두부조림" },
+        { name: "물파래무침" },
+        { name: "흑미밥" },
+        { name: "바나나" },
+        { name: "배추김치" }
+      ]
+    },
+    {
+      date: "2026-12-24", shortDate: "12/24", dow: "목", holiday: false,
+      main: "비빔밥*약고추장",
+      items: [
+        { name: "비빔밥*약고추장", primary: true },
+        { name: "보리새우시금치된장국" },
+        { name: "교자만두" },
+        { name: "비빔나물" },
+        { name: "계란 1개" },
+        { name: "배추김치" }
+      ]
+    },
+    {
+      date: "2026-12-25", shortDate: "12/25", dow: "금", holiday: true, holidayName: "성탄절",
+      main: "운영 없음",
+      items: []
+    }
+  ]
+};
+
+function getTodayKST() {
+  const now = new Date();
+  const kst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+  return `${kst.getFullYear()}-${String(kst.getMonth() + 1).padStart(2, "0")}-${String(kst.getDate()).padStart(2, "0")}`;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+let week = DEFAULT_WEEK;
+const todayStr = getTodayKST();
+let selectedIdx = 0;
+
+function pickInitialIdx() {
+  const exact = week.days.findIndex(d => d.date === todayStr);
+  if (exact !== -1) return exact;
+  const next = week.days.findIndex(d => d.date >= todayStr && !d.holiday);
+  return next !== -1 ? next : 0;
+}
+
+function render() {
+  const cur = week.days[selectedIdx];
+  const isToday = cur.date === todayStr;
+  const hero = document.getElementById("heroCard");
+  if (cur.holiday) {
+    hero.innerHTML = `
+      <div class="hero-top">
+        <span class="meta">이노런치 · ${esc(cur.shortDate)} (${esc(cur.dow)})</span>
+        <span class="badge off"><span class="dot"></span>${esc(cur.holidayName || "휴무")}</span>
+      </div>
+      <h1 class="main">${esc(cur.holidayName || "휴무")} · 운영 없음</h1>
+      <p class="meta" style="margin:0">다음 주 식단표가 올라오면 갱신됩니다.</p>
+    `;
+  } else {
+    hero.innerHTML = `
+      <div class="hero-top">
+        <span class="meta">이노런치 · ${esc(cur.shortDate)} (${esc(cur.dow)}) 중식</span>
+        ${isToday ? `<span class="badge"><span class="dot"></span>오늘</span>` : ""}
+      </div>
+      <h1 class="main">${esc(cur.main)}</h1>
+      <ul class="items">${cur.items.map(it => `<li class="${it.primary ? "primary" : ""}">${esc(it.name)}</li>`).join("")}</ul>
+    `;
+  }
+
+  document.getElementById("dayTabs").innerHTML = week.days.map((d, i) => `
+    <button type="button" class="day-btn${i === selectedIdx ? " active" : ""}${d.holiday ? " holiday" : ""}" data-idx="${i}">
+      <span class="dow">${esc(d.dow)}</span>
+      <span class="date">${esc(d.shortDate)}</span>
+    </button>
+  `).join("");
+
+  document.getElementById("noteText").textContent = `${week.source} (${week.label})`;
+
+  document.querySelectorAll("[data-idx]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedIdx = Number(btn.dataset.idx);
+      render();
+    });
+  });
+}
+
+selectedIdx = pickInitialIdx();
+render();
+
+// 같은 폴더에 menu.json이 있으면 자동 반영 (없어도 정상 동작)
+fetch("menu.json", { cache: "no-store" })
+  .then(r => r.ok ? r.json() : null)
+  .then(data => {
+    if (data && Array.isArray(data.days) && data.days.length) {
+      week = data;
+      selectedIdx = pickInitialIdx();
+      render();
+    }
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
