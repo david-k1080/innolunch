@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>이노런치</title>
+<style>
+  :root {
+    --bg: #1E1F24;
+    --text: #F4F5F7;
+    --muted: #9AA0A8;
+    --line: rgba(255, 255, 255, .08);
+    --green: #4ADE80;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--bg);
+    padding: 14px 18px calc(10px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+  }
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 9px;
+  }
+  .brand {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .date {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .divider {
+    height: 1px;
+    background: var(--line);
+    flex: none;
+  }
+  .rows {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .row {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 36px;
+    padding: 4px 2px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.3;
+    border-bottom: 1px solid var(--line);
+  }
+  .row:last-child { border-bottom: 0; }
+  .row.main {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .row.main::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  .row.holiday {
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 0;
+  }
+</style>
+</head>
+<body>
+<main class="card">
+  <header class="head">
+    <div class="brand">이노런치</div>
+    <div class="date" id="date"></div>
+  </header>
+  <div class="divider"></div>
+  <div class="rows" id="rows"></div>
+</main>
+<script>
+const DEFAULT_WEEK = {
+  label: "12/21 - 12/24",
+  days: [
+    {
+      date: "2026-12-21",
+      shortDate: "12/21",
+      dow: "월",
+      holiday: false,
+      items: [
+        { name: "목살간장떡찜", primary: true },
+        { name: "황태무국" },
+        { name: "소세지야채볶음" },
+        { name: "톳두부무침" },
+        { name: "그린샐러드" },
+        { name: "백미밥" },
+        { name: "배추김치" }
+      ]
+    },
+    {
+      date: "2026-12-22",
+      shortDate: "12/22",
+      dow: "화",
+      holiday: false,
+      items: [
+        { name: "김치제육볶음", primary: true },
+        { name: "계란파국" },
+        { name: "맛감자튀김&케찹" },
+        { name: "도라지무침" },
+        { name: "햄샐러드" },
+        { name: "백미밥" },
+        { name: "배추김치" }
+      ]
+    },
+    {
+      date: "2026-12-23",
+      shortDate: "12/23",
+      dow: "수",
+      holiday: false,
+      items: [
+        { name: "닭곰탕", primary: true },
+        { name: "떡갈비야채볶음", primary: true },
+        { name: "민찌두부조림" },
+        { name: "물파래무침" },
+        { name: "흑미밥" },
+        { name: "바나나" },
+        { name: "배추김치" }
+      ]
+    },
+    {
+      date: "2026-12-24",
+      shortDate: "12/24",
+      dow: "목",
+      holiday: false,
+      items: [
+        { name: "비빔밥*약고추장", primary: true },
+        { name: "보리새우시금치된장국" },
+        { name: "교자만두" },
+        { name: "비빔나물" },
+        { name: "계란 1개" },
+        { name: "배추김치" }
+      ]
+    },
+    {
+      date: "2026-12-25",
+      shortDate: "12/25",
+      dow: "금",
+      holiday: true,
+      holidayName: "성탄절",
+      items: []
+    }
+  ]
+};
+
+function getTodayKST() {
+  const now = new Date();
+  const kst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+  const y = kst.getFullYear();
+  const m = String(kst.getMonth() + 1).padStart(2, "0");
+  const d = String(kst.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function pickDay(days, today) {
+  return days.find(d => d.date === today)
+    || days.find(d => d.date >= today)
+    || days[0];
+}
+
+function render(days) {
+  const day = pickDay(days, getTodayKST());
+  if (!day) return;
+  document.getElementById("date").textContent = `${day.shortDate} (${day.dow})`;
+  const rowsEl = document.getElementById("rows");
+  rowsEl.textContent = "";
+  if (day.holiday) {
+    const row = document.createElement("div");
+    row.className = "row holiday";
+    row.textContent = `${day.holidayName || "휴무"} · 운영 없음`;
+    rowsEl.appendChild(row);
+    return;
+  }
+  (day.items || []).forEach(item => {
+    const row = document.createElement("div");
+    row.className = item.primary ? "row main" : "row";
+    row.textContent = item.name;
+    rowsEl.appendChild(row);
+  });
+}
+
+render(DEFAULT_WEEK.days);
+
+fetch("menu.json", { cache: "no-store" })
+  .then(r => r.ok ? r.json() : null)
+  .then(data => {
+    if (data && Array.isArray(data.days) && data.days.length) render(data.days);
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
